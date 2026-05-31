@@ -1,0 +1,35 @@
+## Overview
+
+A CO₂ gas-monitoring device for algae cultivation, where carbon dosing directly
+drives growth rate and yield. The brief was speed: I handled the full hardware
+and sensor firmware to get a working prototype in front of the team fast,
+**accelerating the initial product timeline by ~50%**.
+
+## Hardware Setup
+
+- **STM32 (ARM Cortex-M)** — main MCU running an RTOS, built on STM32Cube.
+- **CO₂ sensor** — interfaced over UART for concentration readings, the core
+  measurement the whole device exists to deliver.
+- **LVGL display** — an on-device readout for live CO₂ levels and status during
+  cultivation trials.
+
+## Technical Challenges
+
+- **Prototyping fast without painting the product into a corner.** A 50% timeline
+  cut is easy to hit with throwaway code — and expensive later. I leaned on
+  STM32Cube for bring-up and structured the sensor and UI code as reusable
+  drivers, so the rapid prototype could mature toward production instead of being
+  rebuilt.
+- **Trustworthy CO₂ readings.** Gas sensors drift with temperature and time, and
+  algae cultivation cares about real accuracy. I implemented sensor warm-up
+  handling, reading validation and compensation so the displayed concentration
+  reflected reality rather than raw, noisy samples.
+
+## Key Learnings
+
+- "Fast" and "throwaway" are **not the same thing** — a little structure keeps a
+  rapid prototype on a path to production.
+- For any sensor-driven product, **calibration and compensation** are part of the
+  core feature set, not an afterthought.
+- LVGL makes a credible on-device UI cheap, which is invaluable for early
+  demos and stakeholder buy-in.

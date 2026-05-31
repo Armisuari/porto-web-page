@@ -1,0 +1,40 @@
+## Overview
+
+SmartTag / SmartPod is a family of BLE-based devices that monitor construction
+drill tools — tracking usage, condition and location on busy job sites. I joined
+at the greenfield stage and designed the **initial firmware architecture and
+peripheral drivers from scratch**, establishing the foundation the product was
+built on and **accelerating the timeline by ~50%**.
+
+## Hardware Setup
+
+- **Nordic nRF52** — BLE 5.0 SoC running an RTOS, selected for its low-power
+  radio and mature nRF Connect SDK tooling.
+- **Motion / usage sensing** — accelerometer-class sensors over SPI and I2C to
+  infer tool activity, impacts and idle time.
+- **Status peripherals** — UART for debug/console and provisioning, plus LED and
+  button I/O for field interaction.
+- **Cloud path** — gateway-relayed telemetry up to AWS IoT over MQTT.
+
+## Technical Challenges
+
+- **Architecting a maintainable firmware base from nothing.** With no existing
+  codebase, early decisions would compound for the life of the product. I laid
+  down a layered structure — HAL, peripheral drivers, a service layer, and the
+  application — so new sensors and BLE characteristics could be added without
+  reworking the core. This separation is what made the timeline compression
+  possible.
+- **Power budget vs. responsiveness on a coin cell.** Tool tags must run for a
+  long time on a tiny battery while still reporting events promptly. I tuned BLE
+  connection and advertising intervals, leaned on the SoC's low-power states
+  between sensor reads, and used a BLE Mesh topology so tags relay through nearby
+  pods rather than each maintaining an expensive direct link.
+
+## Key Learnings
+
+- The **architecture you set on day one** is the single biggest lever on how fast
+  features ship later — investing there is rarely wasted.
+- BLE power optimisation is a **system-level** trade-off (radio parameters, sensor
+  duty cycle, mesh topology), not a single setting.
+- A clean HAL boundary makes hardware revisions and chip-variant swaps almost
+  painless.

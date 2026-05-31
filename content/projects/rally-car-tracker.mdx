@@ -1,0 +1,41 @@
+## Overview
+
+A ruggedised GPS/satellite fleet-tracking device built for rally car management,
+where vehicles routinely run far outside cellular coverage. The firmware combines
+**cellular and satellite backhaul** so position and telemetry keep flowing across
+remote stages, and supports **FOTA** to update a deployed fleet without physical
+access.
+
+## Hardware Setup
+
+- **STM32 (ARM Cortex-M)** — main MCU running an RTOS, coordinating acquisition,
+  buffering and the connectivity state machine.
+- **GNSS module** — high-rate position, speed and heading for live tracking.
+- **Cellular modem** — primary, low-cost link whenever a network is in range.
+- **Satellite modem** — fallback link over RS-232 for guaranteed coverage in
+  remote terrain.
+- **Host interfaces** — UART/RS-232 to the modems and TCP/IP for the backend
+  session.
+
+## Technical Challenges
+
+- **Seamless failover between cellular and satellite.** The two links differ
+  enormously in bandwidth, latency and cost, so the device can't simply "switch
+  modems". I built a connectivity manager that monitors link health, prioritises
+  cellular when available, and falls back to satellite for compact, high-value
+  messages — with a store-and-forward buffer so nothing is lost during the
+  handover.
+- **FOTA over an expensive, narrow satellite pipe.** Pushing a full image over
+  satellite is slow and costly. I structured the update flow around delta-style,
+  chunked transfers with integrity checks and dual-bank rollback, so updates
+  prefer cellular but remain possible — and safe — even when only satellite is
+  available.
+
+## Key Learnings
+
+- Multi-network connectivity is fundamentally a **policy problem**: the hard part
+  is deciding *what* to send over *which* link and *when*.
+- A **store-and-forward** buffer is essential the moment you accept intermittent
+  links — it turns dropouts into delays instead of data loss.
+- Designing the message format to be **link-aware** (compact for satellite, richer
+  for cellular) keeps recurring airtime costs under control.

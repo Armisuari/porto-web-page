@@ -1,0 +1,39 @@
+## Overview
+
+A general-purpose, multi-protocol sensor logger for agricultural and industrial
+deployments. The goal was one device that could speak to the messy reality of
+field instrumentation — **MODBUS, 4–20 mA current loops, and SDI-12 probes** —
+behind a single custom adapter board, improving data-collection efficiency by
+**~20%**.
+
+## Hardware Setup
+
+- **Raspberry Pi** — the compute and logging host, with application logic in
+  C/C++ and Python.
+- **Custom PCB** — an SBC extension/adapter board carrying the analog and
+  protocol front-ends, designed in-house.
+- **MODBUS RTU** — over an RS-485 transceiver for industrial sensors and meters.
+- **4–20 mA front-end** — precision current-loop sensing for analog industrial
+  transmitters.
+- **SDI-12 interface** — for environmental and soil probes common in agriculture.
+
+## Technical Challenges
+
+- **Unifying incompatible sensor worlds on one board.** MODBUS, 4–20 mA and
+  SDI-12 have nothing in common electrically or logically. The adapter PCB and a
+  layered driver abstraction let the logger treat each as a pluggable source, so
+  adding a new probe is a configuration change rather than a redesign.
+- **Meeting SDI-12 timing on a non-real-time host.** SDI-12 has strict
+  bit-level timing that Linux user space does not guarantee. I handled the
+  timing-sensitive signalling at the hardware/adapter level and kept the Pi's
+  role to higher-level orchestration, so jitter in the OS scheduler couldn't
+  corrupt a transaction.
+
+## Key Learnings
+
+- A good **abstraction layer** turns "support every sensor" from a nightmare into
+  a tractable, incremental task.
+- Know what belongs on a **real-time front-end** versus a general-purpose host —
+  putting tight timing on Linux user space is a trap.
+- Combining C/C++ for the low-level work with Python for orchestration gave the
+  best of both speed and iteration velocity.

@@ -1,0 +1,35 @@
+## Overview
+
+This project brought a smart fish feeder onto **Azure IoT Hub**. I integrated the
+Azure IoT device SDK into constrained ESP32 firmware and built a **modular Azure
+IoT library** tuned for a low memory footprint, achieving a **~20% reduction in
+memory usage** versus the stock integration.
+
+## Hardware Setup
+
+- **ESP32** — the feeder controller, running an RTOS alongside the feed-scheduling
+  and connectivity tasks.
+- **Connectivity** — Wi-Fi uplink to Azure IoT Hub over MQTT with TLS.
+- **Feeder I/O** — motor/actuator control for dispensing, driven by the same
+  controller.
+
+## Technical Challenges
+
+- **Fitting a cloud SDK into a constrained device.** Vendor IoT SDKs are written
+  for headroom that an ESP32 running a full feeder application doesn't have. I
+  refactored the integration into a slim, modular library — compiling out unused
+  features, sharing buffers, and trimming the TLS/MQTT footprint — to claw back
+  the ~20% of memory the stock SDK was costing us.
+- **Secure, reliable provisioning and messaging.** Getting TLS-backed MQTT and
+  device identity working within the RAM budget meant being deliberate about
+  certificate handling, connection lifecycle and reconnect/back-off behaviour so
+  the feeder stays connected without leaking memory over long uptimes.
+
+## Key Learnings
+
+- A vendor SDK is a **starting point, not a requirement** — wrapping it in a
+  purpose-built module gave control over both footprint and behaviour.
+- On constrained targets, **memory is a feature**: measuring it continuously kept
+  the integration honest.
+- Reusable connectivity modules paid dividends across the wider fleet of
+  aquaculture devices.

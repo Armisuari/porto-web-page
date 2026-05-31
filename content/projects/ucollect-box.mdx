@@ -1,0 +1,46 @@
+## Overview
+
+The UCollect Box is an industrial IoT device deployed in the field to digitise
+used-cooking-oil (UCO) collection for the bio-energy supply chain. As the
+embedded engineer, I owned the full firmware lifecycle: feature design,
+peripheral bring-up, on-device UI, cloud connectivity, OTA updates, and the
+long tail of field debugging that keeps a fleet of units healthy in production.
+
+The headline result was a **~25% reduction in critical system errors**, achieved
+through systematic root-cause analysis of field logs, defensive handling of
+peripheral faults, and performance tuning of the RTOS task layout.
+
+## Hardware Setup
+
+- **ESP32 (Xtensa LX7)** — main application processor running FreeRTOS, handling
+  sensing, the local UI, and the connectivity stack.
+- **Cellular module** — primary backhaul to the cloud over MQTT, chosen for
+  coverage at unattended collection points without local Wi-Fi.
+- **GNSS module** — asset location and geofencing so each collection event is
+  tied to a verified site.
+- **Peripheral sensors** — interfaced over UART, SPI, I2C and MODBUS for
+  level/flow measurement and metering.
+- **LVGL display** — an on-device operator UI for status, prompts and
+  diagnostics during a collection.
+
+## Technical Challenges
+
+- **Reliable OTA over intermittent cellular links.** Units live at remote sites
+  with flaky signal, so a naive firmware push risked bricking devices mid-update.
+  I implemented a resumable, dual-bank OTA flow with image verification and
+  automatic rollback on boot failure, so a dropped connection or bad image
+  degrades gracefully instead of taking a unit offline.
+- **Surfacing the root cause of "random" field faults.** Many early errors only
+  appeared in the field. I added structured fault logging and watchdog/brownout
+  instrumentation, then correlated the telemetry in Node-RED and Thingsboard to
+  separate power-related resets from genuine software bugs — which is what drove
+  the bulk of the error-rate reduction.
+
+## Key Learnings
+
+- Designing for **observability first** (structured logs, fault counters,
+  heartbeat telemetry) pays for itself the moment a device leaves the bench.
+- An OTA pipeline is only as good as its **failure path** — rollback and
+  verification matter more than the happy-path update.
+- Treating power integrity as a firmware concern — not just a hardware one —
+  eliminated a whole class of "unreproducible" resets.

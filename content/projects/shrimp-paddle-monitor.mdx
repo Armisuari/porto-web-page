@@ -1,0 +1,38 @@
+## Overview
+
+An end-to-end device for monitoring paddle-wheel aerators in shrimp ponds, where
+aerator failure can silently crash dissolved-oxygen levels and wipe out a harvest.
+I owned the project from **PCB design through firmware, calibration, IoT
+connectivity and pilot field testing**, trimming the development timeline by
+**~15%**.
+
+## Hardware Setup
+
+- **ESP32** — sensing, signal processing and Wi-Fi connectivity under an RTOS.
+- **Custom PCB** — sensor front-end and power conditioning designed for a damp,
+  corrosive pond-side environment.
+- **Rotation / vibration sensing** — interfaced over SPI to detect whether a
+  paddle wheel is actually turning, not merely powered.
+- **Connectivity** — Wi-Fi uplink publishing status over MQTT into a Node-RED
+  pipeline for alerting and dashboards.
+
+## Technical Challenges
+
+- **Distinguishing "running" from "powered but stalled".** A relay being closed
+  doesn't mean the paddle is spinning — belts slip and shafts seize. I derived a
+  rotation signature from the vibration/motion data and tuned thresholds during
+  field calibration so a genuinely stalled aerator triggers an alert quickly,
+  without false alarms from wind, waves or passing boats.
+- **Surviving the pond environment.** Constant humidity, salt spray and
+  temperature swings are brutal on electronics. This drove enclosure sealing,
+  conformal-coating decisions and a sensor placement strategy that I validated
+  through the pilot deployment rather than assuming on the bench.
+
+## Key Learnings
+
+- **Field calibration beats bench assumptions** — the pond taught us things no lab
+  setup would have surfaced.
+- Detecting *mechanical* failure from *electrical* signals is a signal-processing
+  problem first and a firmware problem second.
+- A short, honest **pilot** is the cheapest way to de-risk a hardware product
+  before scaling.

@@ -1,0 +1,39 @@
+## Overview
+
+A full-stack IoT prototype that automates water management for a hydroponic
+system — monitoring conditions and driving pumps and valves so the grower spends
+less time on manual checks. The build spanned a **custom Raspberry Pi extension
+PCB, sensor integration, relay drivers and a Thingsboard dashboard**, cutting
+manual effort by **~30%**.
+
+## Hardware Setup
+
+- **Raspberry Pi** — the controller and gateway, with control logic in Python.
+- **Custom PCB** — a Pi extension board bringing sensor inputs and relay outputs
+  onto one tidy, field-ready assembly.
+- **Sensors** — water-condition inputs (level and water-quality signals) feeding
+  the control loop.
+- **Relay drivers** — switching pumps and solenoid valves for water and nutrient
+  delivery.
+- **Connectivity** — Wi-Fi publishing telemetry over MQTT into a Thingsboard
+  dashboard for monitoring and control.
+
+## Technical Challenges
+
+- **Closing the loop safely.** Automating pumps and valves means software can now
+  flood a system or run a pump dry. I built the control logic around sensible
+  state, interlocks and safe-default behaviour, so a sensor dropout or a lost
+  network link fails safe rather than damaging the grow.
+- **Clean isolation between logic and high-power loads.** Driving mains-adjacent
+  pumps from a Pi demands careful relay-driver design and electrical isolation on
+  the custom PCB to protect the SBC and keep switching reliable over long,
+  unattended runs.
+
+## Key Learnings
+
+- Any system that **actuates the physical world** needs its failure modes
+  designed first — "fail safe" is a feature you build, not one you hope for.
+- A purpose-built **extension PCB** turns a breadboard demo into something that
+  can actually live in a greenhouse.
+- Thingsboard plus MQTT is a fast route from "device works" to "device is
+  monitorable and controllable" — which is what makes a prototype convincing.
